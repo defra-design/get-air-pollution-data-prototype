@@ -381,6 +381,7 @@ body:has(.defra-map) {
 
 
 .panel {
+  display: none;
   @include mq ($from: 520px) {
     position: absolute;
     top: 10px;
@@ -391,13 +392,13 @@ body:has(.defra-map) {
     pointer-events: auto;
     z-index: 9;
   }
-  display: none;
   box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 3px 2px;
   overflow: hidden; // keep scroll behaviour inside .panel-scroll
 }
 
 
 #mobile-key-panel {
+  display: none;
   @include mq ($from: 520px){
     pointer-events: auto;
     max-height: 100%;
@@ -406,7 +407,6 @@ body:has(.defra-map) {
     display: block;
   }
   z-index: 9;
-  display: none;
   box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 3px 2px;
   width: 100%;
   background-color: #ffffff; /* Adjust background color */
@@ -431,10 +431,10 @@ body:has(.defra-map) {
 
 
 #mobile-key-panel-bottom {
+  display: flex;
   @include mq ($from: 520px){
     display: none;
   }
-  display: flex;
   flex-direction: column;
   position: absolute;
   box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 3px 2px;

@@ -10,7 +10,7 @@
     "accessible-autocomplete": "^3.0.1",
     "d3": "^7.9.0",
     "govuk-frontend": "^5.11.2",
-    "govuk-prototype-kit": "13.17.0",
+    "govuk-prototype-kit": "14.0.4",
     "hmrc-frontend": "6.112.0",
     "jquery": "3.7.1",
     "maplibre-gl": "^5.11.0",
