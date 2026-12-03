@@ -41,10 +41,10 @@
    <p class="govuk-body govuk-!-margin-top-4">Go to the <a href="https://www.birmingham.gov.uk/" class="govuk-link">website for this local authority</a> to find out what it’s doing to reduce air pollution.</p>
    <div class="div govuk-divider"></div>
       <h2 class="govuk-heading-l">Related information</h2>
-   <p class="govuk-body"><a href="aqmas/" class="govuk-body">Air Quality Management Areas (AQMAs)</a></p>
-      <p class="govuk-body"><a href="scas/" class="govuk-body">Smoke control areas</a></p>
-         <p class="govuk-body"><a href="background-maps/" class="govuk-body">Background maps</a></p>
-         <p class="govuk-body"><a href="reports/" class="govuk-body">Air pollution reports</a></p>
+   <p class="govuk-body" hidden><a href="aqmas/" class="govuk-body">Air Quality Management Areas (AQMAs)</a></p>
+      <p class="govuk-body" hidden><a href="scas/" class="govuk-body">Smoke control areas</a></p>
+         <p class="govuk-body" hidden><a href="background-maps/" class="govuk-body">Background maps</a></p>
+         <p class="govuk-body"><a href="https://www.birmingham.gov.uk/downloads/download/4061/birmingham_city_council_air_quality_action_plan_2021-2026" class="govuk-body">Air pollution reports</a></p>
                          <div class="div govuk-divider"></div>
 
    <h2 class="govuk-heading-l">Download data</h2>
@@ -134,7 +134,6 @@
           data-pollutant-groups="daqi">
         <td class="defra-aq-daqi-stations-table__cell defra-aq-daqi-stations-table__cell--pollutant">
           <a href="birmingham-ladywood.html" class="govuk-link">Birmingham Ladywood</a>
-          <span style="font-weight: normal; display: block; margin-top: 5px;">0.7 miles away</span>
             <div class="govuk-hint defra-aq-daqi-stations-table__cell--data aq-network-meta" style="display: block; margin-bottom: 10px;">
             Automatic Urban and Rural Network
           </div>
@@ -165,7 +164,6 @@
           data-pollutant-groups="daqi">
         <td class="defra-aq-daqi-stations-table__cell defra-aq-daqi-stations-table__cell--pollutant">
           <a href="station.html" class="govuk-link">Birmingham A4540 Roadside</a>
-          <span style="font-weight: normal; display: block; margin-top: 5px;">1.1 miles away</span>
             <div class="govuk-hint defra-aq-daqi-stations-table__cell--data aq-network-meta" style="display: block; margin-bottom: 10px;">
             Automatic Urban and Rural Network
           </div>
@@ -198,7 +196,6 @@
           data-pollutant-groups="daqi">
         <td class="defra-aq-daqi-stations-table__cell defra-aq-daqi-stations-table__cell--pollutant">
           <a href="#" class="govuk-link">Birmingham Hall Green</a>
-           <span style="font-weight: normal; display: block; margin-top: 5px;">1.2 miles away</span>
             <div class="govuk-hint defra-aq-daqi-stations-table__cell--data aq-network-meta" style="display: block; margin-bottom: 10px;">
             Automatic Urban and Rural Network
           </div>
@@ -229,7 +226,6 @@
           data-pollutant-groups="daqi">
         <td class="defra-aq-daqi-stations-table__cell defra-aq-daqi-stations-table__cell--pollutant">
           <a href="#" class="govuk-link">Birmingham University</a>
-           <span style="font-weight: normal; display: block; margin-top: 5px;">1.8 miles away</span>
           <div class="govuk-hint defra-aq-daqi-stations-table__cell--data aq-network-meta" style="display: block; margin-bottom: 10px;">
             Automatic Urban and Rural Network
           </div>
@@ -268,24 +264,12 @@
   <p class="govuk-body">This data is measured at air pollution hot spots across the UK.</p>
 
   <h3 class="govuk-heading-s">
-    Nitrogen dioxide levels at stations: last year
+    Local air quality management data
   </h3>
-
-  <div class="grid-container govuk-!-margin-bottom-3">
-    <dl class="grid-item">
-      <dt class="number">60</dt>
-      <dd class="description"><strong>Number of stations</strong></dd>
-    </dl>
-    <dl class="grid-item">
-      <dt class="number">57</dt>
-      <dd class="description"><strong class="govuk-tag govuk-tag--green">Compliant</strong></dd>
-    </dl>
+  <div class="govuk-inset-text" style="border-left: 10px solid #00703c; background-color: #d4fae2;">
+    60 stations available
   </div>
-
-  <h3 class="govuk-heading-s">
-    LA submitted NO2 data
-  </h3>
-  <p class="govuk-body">Nitrogen dioxide data submitted by local authorities, from automatic stations and diffusion tubes. Diffusion tube data is monthly, presented as annual averages.</p>
+  <p class="govuk-body">Automatic and diffusion tube nitrogen dioxide data submitted by local authorities for local air quality management annual assessments. Automatic stations collect data in near real time. Diffusion tube data is collected monthly. Both datasets are presented as annual averages.</p>
   <p class="govuk-body">Select to <a href="../data-selector/create-pollutant.html" class="govuk-link" onclick="sessionStorage.setItem('selectedLocations', JSON.stringify(['Birmingham City Council']))">download data from this local authority</a>.</p>
 
   <!-- Station list hidden

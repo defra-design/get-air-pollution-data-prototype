@@ -14,7 +14,7 @@
 
     <h1 class="govuk-heading-l">Search by town, postcode or local authority</h1>
 
-    <div class="govuk-form-group">
+    <div class="govuk-form-group" id="location-form-group">
       <fieldset class="govuk-fieldset" aria-describedby="location-hint">
         <div id="location-hint" class="govuk-hint">Select one option</div>
 
@@ -34,10 +34,11 @@
           </div>
 
           <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-location-2">
-          <div class="govuk-form-group">
-          <label class="govuk-label" for="contact-by-email">
+          <div class="govuk-form-group" id="town-postcode-form-group">
+          <label class="govuk-label govuk-visually-hidden" for="town-postcode">
+            Enter a town or postcode
           </label>
-          <input class="govuk-input govuk-!-width-one-third" id="contact-by-email" name="contactByEmail" type="email" spellcheck="false" autocomplete="email">
+          <input class="govuk-input govuk-!-width-one-third" id="town-postcode" name="townPostcode" type="text" spellcheck="false">
         </div>
           </div>
 
@@ -82,21 +83,171 @@
 </div>
 
 <script>
-  document.getElementById("continue-button").addEventListener("click", function () {
+document.addEventListener('DOMContentLoaded', function () {
+  const LA_INPUT_SELECTOR = '#my-autocomplete'; // id set by accessible-autocomplete
+  const originalTitle = document.title;
+
+  // ------- ERROR SUMMARY -------
+  function ensureErrorSummaryRoot() {
+    let root = document.getElementById('page-error-summary');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'page-error-summary';
+      const h1 = document.querySelector('.govuk-heading-l');
+      h1.parentNode.insertBefore(root, h1);
+    }
+    return root;
+  }
+
+  function showErrorSummary(items) {
+    const root = ensureErrorSummaryRoot();
+    root.innerHTML = `
+      <div class="govuk-error-summary" aria-labelledby="error-summary-title" role="alert" data-module="govuk-error-summary" tabindex="-1">
+        <h2 class="govuk-error-summary__title" id="error-summary-title">There is a problem</h2>
+        <div class="govuk-error-summary__body">
+          <ul class="govuk-list govuk-error-summary__list">
+            ${items.map(i => `<li><a href="${i.href}">${i.text}</a></li>`).join('')}
+          </ul>
+        </div>
+      </div>`;
+    document.title = 'Error: ' + originalTitle;
+    root.querySelector('.govuk-error-summary').focus();
+  }
+
+  function clearErrorSummary() {
+    const root = document.getElementById('page-error-summary');
+    if (root) root.innerHTML = '';
+    document.title = originalTitle;
+  }
+
+  // ------- INLINE ERRORS -------
+  const radiosFormGroup = document.getElementById('location-form-group');
+  const townFormGroup = document.getElementById('town-postcode-form-group');
+  const laFormGroup = document.querySelector('#conditional-location-4 .govuk-form-group');
+
+  function showInlineError(group, errorId, message, beforeEl, input) {
+    group.classList.add('govuk-form-group--error');
+    let err = group.querySelector('#' + errorId);
+    if (!err) {
+      err = document.createElement('p');
+      err.id = errorId;
+      err.className = 'govuk-error-message';
+      beforeEl.parentNode.insertBefore(err, beforeEl);
+    }
+    err.innerHTML = '<span class="govuk-visually-hidden">Error:</span> ' + message;
+
+    if (input) {
+      input.classList.add('govuk-input--error');
+      input.setAttribute('aria-invalid', 'true');
+      const described = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+      if (!described.includes(errorId)) {
+        input.setAttribute('aria-describedby', [...described, errorId].join(' '));
+      }
+    }
+  }
+
+  function clearInlineError(group, errorId, input) {
+    group.classList.remove('govuk-form-group--error');
+    const err = group.querySelector('#' + errorId);
+    if (err) err.remove();
+    if (input) {
+      input.classList.remove('govuk-input--error');
+      input.removeAttribute('aria-invalid');
+      const described = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(x => x && x !== errorId);
+      if (described.length) input.setAttribute('aria-describedby', described.join(' '));
+      else input.removeAttribute('aria-describedby');
+    }
+  }
+
+  const townInput = document.getElementById('town-postcode');
+  const getLAInput = () => document.querySelector(LA_INPUT_SELECTOR);
+
+  function clearAllErrors() {
+    clearErrorSummary();
+    clearInlineError(radiosFormGroup, 'location-error');
+    clearInlineError(townFormGroup, 'town-postcode-error', townInput);
+    clearInlineError(laFormGroup, 'la-error', getLAInput());
+  }
+
+  // ------- ALLOWED LOCAL AUTHORITIES -------
+  function getAllowedLAs() {
+    if (Array.isArray(window.ALL_LOCAL_AUTHORITIES) && window.ALL_LOCAL_AUTHORITIES.length) {
+      return window.ALL_LOCAL_AUTHORITIES;
+    }
+    try {
+      const arr = JSON.parse(sessionStorage.getItem('allLocalAuthorities') || '[]');
+      if (Array.isArray(arr)) return arr;
+    } catch {}
+    return [];
+  }
+
+  function isAllowedLA(value) {
+    const v = String(value || '').toLowerCase().trim();
+    return getAllowedLAs().some(la => String(la).toLowerCase().trim() === v);
+  }
+
+  // Clear errors as the user changes their answer
+  document.querySelectorAll('input[name="location"]').forEach(r => r.addEventListener('change', clearAllErrors));
+  townInput.addEventListener('input', () => {
+    clearInlineError(townFormGroup, 'town-postcode-error', townInput);
+    clearErrorSummary();
+  });
+
+  // ------- CONTINUE -------
+  document.getElementById('continue-button').addEventListener('click', function (e) {
+    e.preventDefault();
+    clearAllErrors();
+
     const selected = document.querySelector('input[name="location"]:checked');
 
     if (!selected) {
-      // Let GOV.UK validation handle this if needed
-      alert("Select a location option before continuing");
+      const msg = 'Select if you want to search by town or postcode, or local authority';
+      showInlineError(radiosFormGroup, 'location-error', msg, radiosFormGroup.querySelector('.govuk-radios'));
+      showErrorSummary([{ text: msg, href: '#location-2' }]);
       return;
     }
 
-    if (selected.value === "countries") {
-      window.location.href = "results-b2-4qa.html";
-    } else if (selected.value === "la") {
-      window.location.href = "birmingham-la.html";
+    if (selected.value === 'countries') {
+      if (!townInput.value.trim()) {
+        const msg = 'Enter a town or postcode';
+        showInlineError(townFormGroup, 'town-postcode-error', msg, townInput, townInput);
+        showErrorSummary([{ text: msg, href: '#town-postcode' }]);
+        return;
+      }
+      window.location.href = 'results-b2-4qa.html';
+      return;
+    }
+
+    if (selected.value === 'la') {
+      const laInput = getLAInput();
+      const value = (laInput && laInput.value.trim()) || '';
+      const autocompleteContainer = document.getElementById('autocomplete-container');
+      let msg = '';
+
+      if (!value) {
+        msg = 'Enter a local authority';
+      } else if (!getAllowedLAs().length) {
+        msg = 'The local authority list is still loading. Try again in a moment, or select from the suggestions.';
+      } else if (!isAllowedLA(value)) {
+        msg = 'Select a local authority from the list';
+      }
+
+      if (msg) {
+        showInlineError(laFormGroup, 'la-error', msg, autocompleteContainer, laInput);
+        showErrorSummary([{ text: msg, href: LA_INPUT_SELECTOR }]);
+        return;
+      }
+
+      window.location.href = 'birmingham-la.html';
     }
   });
+
+  // Clear LA error once the user edits the autocomplete (it renders after load)
+  document.getElementById('autocomplete-container').addEventListener('input', () => {
+    clearInlineError(laFormGroup, 'la-error', getLAInput());
+    clearErrorSummary();
+  });
+});
 </script>
 
 
