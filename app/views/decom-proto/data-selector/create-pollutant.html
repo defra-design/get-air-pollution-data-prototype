@@ -314,7 +314,7 @@ function buildNetworksForPollutant(rawName) {
     addMonthly('UK Urban NO2 Network');
     addMonthly('UKEAP: Rural NO2 Network');
     add(NONDEF_HDR);
-    add('LA submitted NO2 data');
+    add('Local air quality management data');
     addMonthly('Defra NO2 Diffusion Tube Network');
   }
 
@@ -440,7 +440,7 @@ function buildNetworksForPollutant(rawName) {
     'UKEAP: Historical Aerosol Measurements': 153,
     'WSL Network (historical AURN)': 12,
     'Urban Sulphate': 20,
-    'LA submitted NO2 data': 5025
+    'Local air quality management data': 5025
   };
 
   let runtimeCounts = {};
@@ -547,7 +547,7 @@ function buildNetworksForPollutant(rawName) {
       'Suburban background': 0.15,
       'Rural background': 0.15
     },
-    'LA submitted NO2 data': {
+    'Local air quality management data': {
       'Urban background': 0.35,
       'Urban traffic': 0.50,
       'Suburban background': 0.10,
@@ -609,7 +609,7 @@ function buildNetworksForPollutant(rawName) {
     'UKEAP: Rural Mercury Network': [1980],
     'UK Urban NO2 Network': [2020],
     'UKEAP: Rural NO2 Network': [1980],
-    'LA submitted NO2 data': [2024],
+    'Local air quality management data': [2024],
     'Black Smoke and Sulphur Dioxide Network': [1961, 2005],
     'Defra NO2 Diffusion Tube Network': [1993, 2005],
     'UKEAP: Historical Aerosol Measurements': [1973, 1999],
@@ -654,7 +654,7 @@ function buildNetworksForPollutant(rawName) {
 
   let localTotal = 0;
   if (chosen.local) {
-    const net = 'LA submitted NO2 data';
+    const net = 'Local air quality management data';
     const total = networkActiveInWindow(net) ? (COUNTS[net] || 0) : 0;
     const perType = siteTypeCountsFor(net, total);
 
@@ -715,7 +715,7 @@ function buildNetworksForPollutant(rawName) {
     'UKEAP: Historical Aerosol Measurements': 'aganet',
     'WSL Network (historical AURN)': 'core',
     'Urban Sulphate': 'core',
-    'LA submitted NO2 data': 'core'
+    'Local air quality management data': 'core'
   };
   const LA_SHARE_BY_TAG = {
     'core': 0.012, 'hydrocarbon': 0.006, 'tomps': 0.006, 'aganet': 0.006, 'heavy-metals': 0.004,
@@ -910,7 +910,7 @@ function buildNetworksForPollutant(rawName) {
   if (isNO2) {
     addHourly('Automatic Urban and Rural Network (AURN)');
     add(NONDEF_HDR);
-    add('LA submitted NO2 data');
+    add('Local air quality management data');
     addMonthly('UK Urban NO2 Network');
     addMonthly('UKEAP: Rural NO2 Network');
     addMonthly('Defra NO2 Diffusion Tube Network');
@@ -1195,7 +1195,7 @@ document.addEventListener('DOMContentLoaded', () => {
       out.push(MONTH_HDR, ...sel.monthly.networks);
     }
     if (sel.local) {
-      out.push(NONDEF_HDR, 'LA submitted NO2 data');
+      out.push(NONDEF_HDR, 'Local air quality management data');
     }
     return out.map(dsRowDivHtml).join('');
 
