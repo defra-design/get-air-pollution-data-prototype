@@ -1,0 +1,57 @@
+{% extends "govuk-prototype-kit/layouts/govuk-branded.njk" %}
+
+{% set version = "pesticides-mvp" %}
+{% set bodyClasses = "pesticides-mvp" %}
+
+{% block header %}
+  {{ govukHeader({
+    homepageUrl: "/",
+    containerClasses: "govuk-width-container"
+  }) }}
+
+  {{ govukServiceNavigation({
+    serviceName: "Search the OCR register",
+    serviceUrl: "/pesticides-mvp/",
+    navigation: [
+      { href: "/pesticides-mvp/", text: "Search", active: navActive == "search" or not navActive },
+      { href: "#", text: "Statistics", active: navActive == "statistics" },
+      { href: "#", text: "Create a record", active: navActive == "create" }
+    ]
+  }) }}
+
+  <div class="govuk-width-container">
+    {{ govukPhaseBanner({
+      tag: { text: "Beta" },
+      html: 'This is a new service – your <a class="govuk-link" href="#">feedback</a> will help us to improve it.'
+    }) }}
+
+    <div class="govuk-!-padding-top-2 govuk-!-padding-bottom-2" style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b1b4b6">
+      <span class="govuk-body-s govuk-!-margin-bottom-0">Signed in as <strong>john.smith@pesticides.example</strong></span>
+      <a class="govuk-link govuk-body-s govuk-!-margin-bottom-0" href="#">Sign out</a>
+    </div>
+  </div>
+{% endblock %}
+
+
+{% block footer %}
+  {{ govukFooter({
+    meta: {
+      items: [
+        { href: "#", text: "Reset prototype data", attributes: { id: "reset-prototype-data" } }
+      ]
+    }
+  }) }}
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script>
+    document.getElementById('reset-prototype-data').addEventListener('click', function (e) {
+      e.preventDefault();
+      Object.keys(localStorage).forEach(function (k) {
+        if (k === 'pesticides-deleted' || k.indexOf('pesticides-record-') === 0) localStorage.removeItem(k);
+      });
+      window.location.href = '/pesticides-mvp/';
+    });
+  </script>
+{% endblock %}

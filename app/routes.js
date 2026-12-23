@@ -46,3 +46,10 @@ router.get('/version-16/data/aqma-lookup.json', (req, res) => {
 router.get('/version-16/data/smoke-control-areas.geojson', (req, res) => {
 	res.sendFile(path.join(__dirname, 'data', 'smoke-control-areas.geojson'))
 })
+
+router.get('/pesticides-mvp/record/:ref', (req, res) => {
+	const { records } = require('./data/pesticides-records')
+	const record = records.find((r) => r.ref === req.params.ref)
+	if (!record) return res.status(404).send('Record not found')
+	res.render('pesticides-mvp/record.html', { record })
+})

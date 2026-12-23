@@ -1,0 +1,426 @@
+{% extends "layouts/pesticides-mvp.html" %}
+
+{% set pageName="Search the OCR register" %}
+
+{% block content %}
+<h1 class="govuk-heading-xl">Search the OCR register</h1>
+<p class="govuk-body">You can search by OCR reference number, business name, location or contact details</p>
+
+<form id="search-form" class="govuk-!-margin-bottom-6" novalidate>
+  <div class="govuk-form-group">
+    <label class="govuk-label govuk-label--s" for="search-term">Search</label>
+    <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+      <input class="govuk-input govuk-!-width-two-thirds" id="search-term" name="search" type="search">
+      <button class="govuk-button govuk-!-margin-bottom-0" data-module="govuk-button" type="submit">Search</button>
+    </div>
+  </div>
+</form>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-one-third">
+    <div class="moj-filter" id="filter">
+      <div class="moj-filter__header">
+        <div class="moj-filter__header-title"><h2 class="govuk-heading-m">Filter</h2></div>
+      </div>
+      <div class="moj-filter__content">
+        <div class="moj-filter__selected" id="selected-filters" hidden>
+          <div class="moj-filter__selected-heading">
+            <div class="moj-filter__heading-title"><h2 class="govuk-heading-m">Selected filters</h2></div>
+            <div class="moj-filter__heading-action"><p><a class="govuk-link govuk-link--no-visited-state" href="#" id="clear-filters">Clear filters</a></p></div>
+          </div>
+          <div id="selected-tags"></div>
+        </div>
+        <div class="moj-filter__options">
+          <button class="govuk-button" id="apply-filters" type="button" data-module="govuk-button">Apply filters</button>
+          <h3 class="govuk-heading-s">Date range</h3>
+          <div class="govuk-form-group"><fieldset class="govuk-fieldset" role="group"><legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Start date</legend><div class="govuk-hint">For example, 12 11 2007</div><div class="govuk-date-input"><div class="govuk-date-input__item"><div class="govuk-form-group"><label class="govuk-label govuk-date-input__label" for="start-day">Day</label><input class="govuk-input govuk-date-input__input govuk-input--width-2" id="start-day" type="text" inputmode="numeric" placeholder="00"></div></div><div class="govuk-date-input__item"><div class="govuk-form-group"><label class="govuk-label govuk-date-input__label" for="start-month">Month</label><input class="govuk-input govuk-date-input__input govuk-input--width-2" id="start-month" type="text" inputmode="numeric" placeholder="00"></div></div><div class="govuk-date-input__item"><div class="govuk-form-group"><label class="govuk-label govuk-date-input__label" for="start-year">Year</label><input class="govuk-input govuk-date-input__input govuk-input--width-4" id="start-year" type="text" inputmode="numeric" placeholder="0000"></div></div></div></fieldset></div>
+          <div class="govuk-form-group"><fieldset class="govuk-fieldset" role="group"><legend class="govuk-fieldset__legend govuk-fieldset__legend--s">End date</legend><div class="govuk-hint">For example, 12 11 2007</div><div class="govuk-date-input"><div class="govuk-date-input__item"><div class="govuk-form-group"><label class="govuk-label govuk-date-input__label" for="end-day">Day</label><input class="govuk-input govuk-date-input__input govuk-input--width-2" id="end-day" type="text" inputmode="numeric" placeholder="00"></div></div><div class="govuk-date-input__item"><div class="govuk-form-group"><label class="govuk-label govuk-date-input__label" for="end-month">Month</label><input class="govuk-input govuk-date-input__input govuk-input--width-2" id="end-month" type="text" inputmode="numeric" placeholder="00"></div></div><div class="govuk-date-input__item"><div class="govuk-form-group"><label class="govuk-label govuk-date-input__label" for="end-year">Year</label><input class="govuk-input govuk-date-input__input govuk-input--width-4" id="end-year" type="text" inputmode="numeric" placeholder="0000"></div></div></div></fieldset></div>
+          <div class="govuk-form-group"><fieldset class="govuk-fieldset"><legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Activity</legend><div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="activity-0" name="activity" type="checkbox" value="User of pesticides"><label class="govuk-label govuk-checkboxes__label" for="activity-0">User of pesticides</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="activity-1" name="activity" type="checkbox" value="Seller of PPPs"><label class="govuk-label govuk-checkboxes__label" for="activity-1">Seller of PPPs</label></div>
+</div></fieldset></div>
+          <div class="govuk-form-group"><fieldset class="govuk-fieldset"><legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Sectors</legend><div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="sector-0" name="sector" type="checkbox" value="Agriculture"><label class="govuk-label govuk-checkboxes__label" for="sector-0">Agriculture</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="sector-1" name="sector" type="checkbox" value="Amenity"><label class="govuk-label govuk-checkboxes__label" for="sector-1">Amenity</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="sector-2" name="sector" type="checkbox" value="Conservation and environment"><label class="govuk-label govuk-checkboxes__label" for="sector-2">Conservation and environment</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="sector-3" name="sector" type="checkbox" value="Forestry"><label class="govuk-label govuk-checkboxes__label" for="sector-3">Forestry</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="sector-4" name="sector" type="checkbox" value="Horticulture"><label class="govuk-label govuk-checkboxes__label" for="sector-4">Horticulture</label></div>
+</div></fieldset></div>
+          <div class="govuk-form-group"><fieldset class="govuk-fieldset"><legend class="govuk-fieldset__legend govuk-fieldset__legend--s">PPP quantity</legend><div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="qty-0" name="qty" type="checkbox" value="1 to 49"><label class="govuk-label govuk-checkboxes__label" for="qty-0">1 to 49</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="qty-1" name="qty" type="checkbox" value="50 to 99"><label class="govuk-label govuk-checkboxes__label" for="qty-1">50 to 99</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="qty-2" name="qty" type="checkbox" value="500 to 1999"><label class="govuk-label govuk-checkboxes__label" for="qty-2">500 to 1999</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="qty-3" name="qty" type="checkbox" value="2000 to 3999"><label class="govuk-label govuk-checkboxes__label" for="qty-3">2000 to 3999</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="qty-4" name="qty" type="checkbox" value="4000 or more"><label class="govuk-label govuk-checkboxes__label" for="qty-4">4000 or more</label></div>
+</div></fieldset></div>
+          <div class="govuk-form-group"><fieldset class="govuk-fieldset"><legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Regions</legend><div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="region-0" name="region" type="checkbox" value="England"><label class="govuk-label govuk-checkboxes__label" for="region-0">England</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="region-1" name="region" type="checkbox" value="Northern Ireland"><label class="govuk-label govuk-checkboxes__label" for="region-1">Northern Ireland</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="region-2" name="region" type="checkbox" value="Scotland"><label class="govuk-label govuk-checkboxes__label" for="region-2">Scotland</label></div>
+<div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="region-3" name="region" type="checkbox" value="Wales"><label class="govuk-label govuk-checkboxes__label" for="region-3">Wales</label></div>
+</div></fieldset></div>
+          <div class="govuk-form-group">
+            <label class="govuk-label govuk-label--s" for="value">PPP value</label>
+            <div class="govuk-input__wrapper"><div class="govuk-input__prefix" aria-hidden="true">£</div><input class="govuk-input govuk-input--width-5" id="value" type="text" inputmode="decimal" placeholder="00.00"></div>
+          </div>
+          <div class="govuk-form-group">
+            <div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+              <div class="govuk-checkboxes__item"><input class="govuk-checkboxes__input" id="renewal" type="checkbox"><label class="govuk-label govuk-checkboxes__label" for="renewal">Due for renewal</label></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-column-two-thirds">
+    <p class="govuk-body govuk-!-font-weight-bold" id="result-count" aria-live="polite"></p>
+    <div style="display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap" class="govuk-!-margin-bottom-4">
+      <div class="govuk-form-group govuk-!-margin-bottom-0">
+        <label class="govuk-label" for="sort-by">Sort by</label>
+        <select class="govuk-select" id="sort-by">
+          <option value="date-newest">Date (newest)</option>
+          <option value="date-oldest">Date (oldest)</option>
+          <option value="value-highest">Value (highest)</option>
+          <option value="value-lowest">Value (lowest)</option>
+          <option value="name-az">Name (A to Z)</option>
+          <option value="name-za">Name (Z to A)</option>
+        </select>
+      </div>
+      <button class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" id="download-csv" data-module="govuk-button" type="button">Download these records (CSV)</button>
+    </div>
+    <div id="results"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var records = [
+  {
+    "ref": "PPP-409-28G",
+    "name": "Pesticides Ltd",
+    "loc": "Highfield Farm",
+    "town": "Perth",
+    "pc": "PH1 1FT",
+    "region": "England",
+    "contact": "John Smith",
+    "email": "John.Smith@pesticides.example",
+    "activity": "User of pesticides",
+    "sectors": [
+      "Agriculture",
+      "Horticulture"
+    ],
+    "qty": "1 to 49",
+    "renewal": "2024-03-14",
+    "value": 120.5
+  },
+  {
+    "ref": "PPP-512-07A",
+    "name": "Green Acres Ltd",
+    "loc": "Meadow Lane",
+    "town": "Leeds",
+    "pc": "LS1 4AP",
+    "region": "England",
+    "contact": "Amy Jones",
+    "email": "amy.jones@greenacres.example",
+    "activity": "Seller of PPPs",
+    "sectors": [
+      "Agriculture"
+    ],
+    "qty": "500 to 1999",
+    "renewal": "2023-11-02",
+    "value": 840
+  },
+  {
+    "ref": "PPP-233-91C",
+    "name": "Glen Crop Care",
+    "loc": "Glen Road",
+    "town": "Inverness",
+    "pc": "IV2 3AB",
+    "region": "Scotland",
+    "contact": "Callum Reid",
+    "email": "callum.reid@glencrop.example",
+    "activity": "User of pesticides",
+    "sectors": [
+      "Forestry",
+      "Conservation and environment"
+    ],
+    "qty": "50 to 99",
+    "renewal": "2024-06-21",
+    "value": 75
+  },
+  {
+    "ref": "PPP-871-15B",
+    "name": "Dyfi Growers",
+    "loc": "Station Yard",
+    "town": "Machynlleth",
+    "pc": "SY20 8DR",
+    "region": "Wales",
+    "contact": "Rhian Evans",
+    "email": "rhian@dyfigrowers.example",
+    "activity": "User of pesticides",
+    "sectors": [
+      "Horticulture"
+    ],
+    "qty": "1 to 49",
+    "renewal": "2022-09-30",
+    "value": 30.25
+  },
+  {
+    "ref": "PPP-640-44D",
+    "name": "Ulster Amenity Services",
+    "loc": "Lagan Park",
+    "town": "Belfast",
+    "pc": "BT1 5GS",
+    "region": "Northern Ireland",
+    "contact": "Sean Murphy",
+    "email": "sean.murphy@ulsteramenity.example",
+    "activity": "User of pesticides",
+    "sectors": [
+      "Amenity"
+    ],
+    "qty": "2000 to 3999",
+    "renewal": "2024-01-18",
+    "value": 1500
+  },
+  {
+    "ref": "PPP-318-62E",
+    "name": "Fenland Supplies",
+    "loc": "Dock Road",
+    "town": "Boston",
+    "pc": "PE21 8EG",
+    "region": "England",
+    "contact": "Priya Patel",
+    "email": "priya.patel@fenland.example",
+    "activity": "Seller of PPPs",
+    "sectors": [
+      "Agriculture",
+      "Horticulture"
+    ],
+    "qty": "4000 or more",
+    "renewal": "2025-02-05",
+    "value": 5200
+  },
+  {
+    "ref": "PPP-905-30F",
+    "name": "Woodland Trust Works",
+    "loc": "Forest Lodge",
+    "town": "Keswick",
+    "pc": "CA12 5DD",
+    "region": "England",
+    "contact": "Tom Clarke",
+    "email": "tom.clarke@woodworks.example",
+    "activity": "User of pesticides",
+    "sectors": [
+      "Forestry",
+      "Conservation and environment"
+    ],
+    "qty": "50 to 99",
+    "renewal": "2023-07-12",
+    "value": 95
+  },
+  {
+    "ref": "PPP-127-58H",
+    "name": "Highland Seeds",
+    "loc": "Strath Farm",
+    "town": "Dingwall",
+    "pc": "IV15 9QR",
+    "region": "Scotland",
+    "contact": "Fiona MacLeod",
+    "email": "fiona@highlandseeds.example",
+    "activity": "Seller of PPPs",
+    "sectors": [
+      "Agriculture"
+    ],
+    "qty": "2000 to 3999",
+    "renewal": "2024-10-09",
+    "value": 2100
+  },
+  {
+    "ref": "PPP-466-73J",
+    "name": "Cardiff Turf Care",
+    "loc": "Park View",
+    "town": "Cardiff",
+    "pc": "CF10 1AA",
+    "region": "Wales",
+    "contact": "Owen Davies",
+    "email": "owen.davies@turfcare.example",
+    "activity": "User of pesticides",
+    "sectors": [
+      "Amenity"
+    ],
+    "qty": "500 to 1999",
+    "renewal": "2025-04-27",
+    "value": 640
+  },
+  {
+    "ref": "PPP-782-19K",
+    "name": "Orchard Bros",
+    "loc": "Cider Lane",
+    "town": "Hereford",
+    "pc": "HR1 2AB",
+    "region": "England",
+    "contact": "Sam Taylor",
+    "email": "sam.taylor@orchardbros.example",
+    "activity": "User of pesticides",
+    "sectors": [
+      "Horticulture",
+      "Agriculture"
+    ],
+    "qty": "4000 or more",
+    "renewal": "2022-12-15",
+    "value": 4300.8
+  }
+];
+  var renewalCutoff = new Date(); renewalCutoff.setFullYear(renewalCutoff.getFullYear() - 1);
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function checked(name) {
+    return Array.prototype.map.call(document.querySelectorAll('input[name="' + name + '"]:checked'), function (i) { return i.value; });
+  }
+  function dateFrom(p) {
+    var d = document.getElementById(p + '-day').value, m = document.getElementById(p + '-month').value, y = document.getElementById(p + '-year').value;
+    if (!d || !m || !y) return null;
+    return new Date(+y, +m - 1, +d);
+  }
+  function inQty(q, sel) { return sel.indexOf(q) !== -1; }
+
+  var deleted = JSON.parse(localStorage.getItem('pesticides-deleted') || '[]');
+  records = records.filter(function (r) { return deleted.indexOf(r.ref) === -1; });
+
+  function filtered() {
+    var term = document.getElementById('search-term').value.trim().toLowerCase();
+    var activity = checked('activity'), sector = checked('sector'), qty = checked('qty'), region = checked('region');
+    var start = dateFrom('start'), end = dateFrom('end');
+    var value = parseFloat(document.getElementById('value').value);
+    var renewal = document.getElementById('renewal').checked;
+    return records.filter(function (r) {
+      if (term) {
+        var hay = [r.ref, r.name, r.loc, r.town, r.pc, r.region, r.contact, r.email].join(' ').toLowerCase();
+        if (hay.indexOf(term) === -1) return false;
+      }
+      var rd = new Date(r.renewal);
+      if (start && rd < start) return false;
+      if (end && rd > end) return false;
+      if (activity.length && activity.indexOf(r.activity) === -1) return false;
+      if (sector.length && !r.sectors.some(function (s) { return sector.indexOf(s) !== -1; })) return false;
+      if (qty.length && !inQty(r.qty, qty)) return false;
+      if (region.length && region.indexOf(r.region) === -1) return false;
+      if (!isNaN(value) && r.value < value) return false;
+      if (renewal && rd > renewalCutoff) return false;
+      return true;
+    });
+  }
+
+  function row(k, v) {
+    return '<div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">' + k + '</dt><dd class="govuk-summary-list__value">' + v + '</dd></div>';
+  }
+  function card(r) {
+    return '<div class="govuk-summary-card"><div class="govuk-summary-card__title-wrapper"><h2 class="govuk-summary-card__title"><a class="govuk-link" href="record/' + encodeURIComponent(r.ref) + '">' + esc(r.ref) + '</a></h2></div>' +
+      '<div class="govuk-summary-card__content"><dl class="govuk-summary-list">' +
+      row('Business name', esc(r.name)) +
+      row('Location', esc(r.loc) + '<br>' + esc(r.town) + '<br>' + esc(r.pc) + '<br>' + esc(r.region)) +
+      row('Contact name', esc(r.contact)) +
+      row('Contact email', esc(r.email)) +
+      row('PPP activity', esc(r.activity)) +
+      row('Sectors', r.sectors.map(esc).join('<br>')) +
+      '</dl></div></div>';
+  }
+
+  var groups = [['activity', 'Activity'], ['sector', 'Sectors'], ['qty', 'PPP quantity'], ['region', 'Regions']];
+
+  function renderTags() {
+    var cats = [];
+    function add(heading, items) { if (items.length) cats.push({ heading: heading, items: items }); }
+    function dateTag(p, label) {
+      var d = document.getElementById(p + '-day').value, m = document.getElementById(p + '-month').value, y = document.getElementById(p + '-year').value;
+      if (!d && !m && !y) return [];
+      return [{ text: label + ' ' + [d, m, y].filter(Boolean).join('/'), clear: function () { ['day', 'month', 'year'].forEach(function (n) { document.getElementById(p + '-' + n).value = ''; }); } }];
+    }
+    add('Date range', dateTag('start', 'From').concat(dateTag('end', 'To')));
+    groups.forEach(function (g) {
+      add(g[1], Array.prototype.map.call(document.querySelectorAll('input[name="' + g[0] + '"]:checked'), function (i) {
+        return { text: i.value, clear: function () { i.checked = false; } };
+      }));
+    });
+    var v = document.getElementById('value');
+    if (v.value.trim()) add('PPP value', [{ text: '£' + v.value.trim() + ' or more', clear: function () { v.value = ''; } }]);
+    var r = document.getElementById('renewal');
+    if (r.checked) add('Renewal', [{ text: 'Due for renewal', clear: function () { r.checked = false; } }]);
+
+    var wrap = document.getElementById('selected-tags');
+    wrap.innerHTML = '';
+    cats.forEach(function (c) {
+      var h = document.createElement('h3');
+      h.className = 'govuk-heading-s govuk-!-margin-bottom-0';
+      h.textContent = c.heading;
+      var ul = document.createElement('ul');
+      ul.className = 'moj-filter-tags';
+      c.items.forEach(function (item) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.className = 'moj-filter__tag';
+        a.href = '#';
+        a.innerHTML = '<span class="govuk-visually-hidden">Remove this filter</span> ' + esc(item.text);
+        a.addEventListener('click', function (e) { e.preventDefault(); item.clear(); render(); });
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      wrap.appendChild(h);
+      wrap.appendChild(ul);
+    });
+    document.getElementById('selected-filters').hidden = !cats.length;
+  }
+
+  var currentList = [];
+
+  function sorted(list) {
+    var by = document.getElementById('sort-by').value;
+    var cmp = {
+      'date-newest': function (a, b) { return new Date(b.renewal) - new Date(a.renewal); },
+      'date-oldest': function (a, b) { return new Date(a.renewal) - new Date(b.renewal); },
+      'value-highest': function (a, b) { return b.value - a.value; },
+      'value-lowest': function (a, b) { return a.value - b.value; },
+      'name-az': function (a, b) { return a.name.localeCompare(b.name); },
+      'name-za': function (a, b) { return b.name.localeCompare(a.name); }
+    }[by];
+    return list.slice().sort(cmp);
+  }
+
+  function csvCell(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }
+
+  function downloadCsv() {
+    var head = ['Reference', 'Business name', 'Location', 'Town', 'Postcode', 'Region', 'Contact name', 'Contact email', 'PPP activity', 'Sectors', 'PPP quantity', 'Renewal date', 'PPP value'];
+    var lines = [head].concat(currentList.map(function (r) {
+      return [r.ref, r.name, r.loc, r.town, r.pc, r.region, r.contact, r.email, r.activity, r.sectors.join('; '), r.qty, r.renewal, r.value];
+    }));
+    var blob = new Blob([lines.map(function (l) { return l.map(csvCell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ocr-records.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function render() {
+    renderTags();
+    var list = sorted(filtered());
+    currentList = list;
+    document.getElementById('result-count').textContent = list.length + (list.length === 1 ? ' record' : ' records');
+    document.getElementById('results').innerHTML = list.length ? list.map(card).join('') : '<p class="govuk-body">No records match your search and filters.</p>';
+  }
+
+  document.getElementById('search-form').addEventListener('submit', function (e) { e.preventDefault(); render(); });
+  document.getElementById('sort-by').addEventListener('change', render);
+  document.getElementById('download-csv').addEventListener('click', downloadCsv);
+  document.getElementById('apply-filters').addEventListener('click', render);
+  document.getElementById('clear-filters').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.querySelectorAll('#filter input').forEach(function (i) { if (i.type === 'checkbox') i.checked = false; else i.value = ''; });
+    render();
+  });
+  render();
+})();
+</script>
+{% endblock %}

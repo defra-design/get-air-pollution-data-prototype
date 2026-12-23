@@ -1,0 +1,147 @@
+{% extends "layouts/pesticides-mvp.html" %}
+
+{% set pageName = record.ref %}
+
+{% block beforeContent %}
+<a href="/pesticides-mvp/" class="govuk-back-link">Back to search results</a>
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-xl govuk-!-margin-bottom-4">{{ record.ref }}</h1>
+
+    <p class="govuk-body">
+      <a href="#" class="govuk-link" id="edit-toggle" role="button">Edit record</a>
+    </p>
+
+    <button class="govuk-button govuk-button--secondary" id="download-record" data-module="govuk-button" type="button">Download record (CSV)</button>
+
+    {% for section in record.sections %}
+    <h2 class="govuk-heading-m">{{ section.title }}</h2>
+    <dl class="govuk-summary-list">
+      {% for row in section.rows %}
+      <div class="govuk-summary-list__row" data-key="{{ row[0] }}">
+        <dt class="govuk-summary-list__key">{{ row[0] }}</dt>
+        <dd class="govuk-summary-list__value" data-original="{{ row[1] | join('\n') }}">
+          {% for line in row[1] %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+        </dd>
+        <dd class="govuk-summary-list__actions" hidden>
+          <a class="govuk-link" href="#" data-change>Change<span class="govuk-visually-hidden"> {{ row[0] | lower }}</span></a>
+        </dd>
+      </div>
+      {% endfor %}
+    </dl>
+    {% endfor %}
+
+    <div id="done-wrapper" hidden>
+      <div class="govuk-button-group">
+        <button class="govuk-button" id="done-editing" data-module="govuk-button" type="button">Finish editing</button>
+        <a class="govuk-link" href="#" id="cancel-editing">Cancel</a>
+      </div>
+      <button class="govuk-button govuk-button--warning" id="delete-record" data-module="govuk-button" type="button">Delete {{ record.ref }}</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .govuk-summary-list__actions[hidden] { display: none !important; }
+</style>
+
+<script>
+(function () {
+  var storeKey = 'pesticides-record-' + {{ record.ref | dump | safe }};
+  var saved = JSON.parse(localStorage.getItem(storeKey) || '{}');
+  var editLink = document.getElementById('edit-toggle');
+  var done = document.getElementById('done-wrapper');
+  var rows = document.querySelectorAll('.govuk-summary-list__row');
+
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function show(row, text) {
+    row.querySelector('.govuk-summary-list__value').innerHTML = text.split('\n').map(esc).join('<br>');
+    row.querySelector('.govuk-summary-list__value').dataset.original = text;
+  }
+
+  rows.forEach(function (row) { row.dataset.base = row.querySelector('.govuk-summary-list__value').dataset.original; });
+  function showCurrent(row) {
+    var key = row.dataset.key;
+    show(row, saved[key] !== undefined ? saved[key] : row.dataset.base);
+  }
+  rows.forEach(showCurrent);
+
+  var snapshot = null;
+
+  document.getElementById('download-record').addEventListener('click', function () {
+    var cell = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+    var lines = [['Section', 'Field', 'Value']];
+    document.querySelectorAll('h2.govuk-heading-m').forEach(function (h) {
+      h.nextElementSibling.querySelectorAll('.govuk-summary-list__row').forEach(function (row) {
+        lines.push([h.textContent.trim(), row.dataset.key, row.querySelector('.govuk-summary-list__value').dataset.original.replace(/\n/g, '; ')]);
+      });
+    });
+    var blob = new Blob([lines.map(function (l) { return l.map(cell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = {{ record.ref | dump | safe }} + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  function setEditing(on) {
+    document.querySelectorAll('.govuk-summary-list__actions').forEach(function (a) { a.hidden = !on; });
+    document.querySelectorAll('.govuk-summary-list').forEach(function (l) {
+      l.classList.toggle('govuk-summary-list--no-border', false);
+    });
+    done.hidden = !on;
+    editLink.hidden = on;
+  }
+
+  editLink.addEventListener('click', function (e) {
+    e.preventDefault();
+    snapshot = JSON.stringify(saved);
+    setEditing(true);
+  });
+  document.getElementById('done-editing').addEventListener('click', function () {
+    rows.forEach(function (row) { showCurrent(row); });
+    setEditing(false);
+  });
+  document.getElementById('cancel-editing').addEventListener('click', function (e) {
+    e.preventDefault();
+    saved = JSON.parse(snapshot);
+    localStorage.setItem(storeKey, snapshot);
+    rows.forEach(function (row) { showCurrent(row); });
+    setEditing(false);
+  });
+  document.getElementById('delete-record').addEventListener('click', function () {
+    if (!window.confirm('Delete {{ record.ref }}?')) return;
+    var deleted = JSON.parse(localStorage.getItem('pesticides-deleted') || '[]');
+    deleted.push({{ record.ref | dump | safe }});
+    localStorage.setItem('pesticides-deleted', JSON.stringify(deleted));
+    window.location.href = '/pesticides-mvp/';
+  });
+
+  rows.forEach(function (row) {
+    row.querySelector('[data-change]').addEventListener('click', function (e) {
+      e.preventDefault();
+      var value = row.querySelector('.govuk-summary-list__value');
+      if (value.querySelector('textarea')) return;
+      var original = value.dataset.original;
+      var id = 'field-' + Math.random().toString(36).slice(2);
+      value.innerHTML =
+        '<div class="govuk-form-group govuk-!-margin-bottom-2"><label class="govuk-visually-hidden" for="' + id + '">' + esc(row.dataset.key) + '</label>' +
+        '<textarea class="govuk-textarea" id="' + id + '" rows="' + Math.max(2, original.split('\n').length) + '">' + esc(original) + '</textarea></div>' +
+        '<button type="button" class="govuk-button govuk-!-margin-bottom-0" data-save>Save</button> ' +
+        '<button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" data-cancel>Cancel</button>';
+      value.querySelector('[data-save]').addEventListener('click', function () {
+        var text = value.querySelector('textarea').value.trim();
+        saved[row.dataset.key] = text;
+        localStorage.setItem(storeKey, JSON.stringify(saved));
+        show(row, text);
+      });
+      value.querySelector('[data-cancel]').addEventListener('click', function () { show(row, original); });
+    });
+  });
+})();
+</script>
+{% endblock %}
